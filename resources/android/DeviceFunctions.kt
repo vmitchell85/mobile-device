@@ -17,6 +17,10 @@ import androidx.annotation.RequiresApi
 import com.nativephp.mobile.bridge.BridgeFunction
 import com.nativephp.mobile.bridge.BridgeError
 import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 /**
  * Functions related to device hardware operations
@@ -253,6 +257,36 @@ object DeviceFunctions {
 
                 val result = batteryInfo.toString()
                 mapOf("info" to result)
+            } catch (e: Exception) {
+                mapOf("info" to "{\"error\": \"${e.message}\"}")
+            }
+        }
+    }
+
+    /**
+     * Get the current device date, time, and timezone
+     * Parameters: none
+     * Returns:
+     *   - JSON string with ISO-8601 dateTime, unix timestamp (seconds), timezone id, and UTC offset (minutes)
+     */
+    class GetDateTime(private val context: Context) : BridgeFunction {
+        override fun execute(parameters: Map<String, Any>): Map<String, Any> {
+            return try {
+                val now = Date()
+                val timeZone = TimeZone.getDefault()
+
+                val iso8601 = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US).apply {
+                    this.timeZone = timeZone
+                }
+
+                val dateTimeInfo = JSONObject().apply {
+                    put("dateTime", iso8601.format(now))
+                    put("timestamp", now.time / 1000)
+                    put("timezone", timeZone.id)
+                    put("timezoneOffset", timeZone.getOffset(now.time) / 60000)
+                }
+
+                mapOf("info" to dateTimeInfo.toString())
             } catch (e: Exception) {
                 mapOf("info" to "{\"error\": \"${e.message}\"}")
             }

@@ -30,6 +30,12 @@
             "android": "com.nativephp.device.DeviceFunctions.GetBatteryInfo",
             "ios": "DeviceFunctions.GetBatteryInfo",
             "description": "Get battery level and charging status"
+        },
+        {
+            "name": "Device.GetDateTime",
+            "android": "com.nativephp.device.DeviceFunctions.GetDateTime",
+            "ios": "DeviceFunctions.GetDateTime",
+            "description": "Get the current device date, time, and timezone"
         }
     ],
     "android": {
