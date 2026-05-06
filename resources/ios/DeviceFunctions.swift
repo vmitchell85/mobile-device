@@ -237,4 +237,42 @@ enum DeviceFunctions {
             }
         }
     }
+
+    // MARK: - Device.GetDateTime
+
+    /// Get the current device date, time, and timezone
+    /// Parameters: none
+    /// Returns:
+    ///   - info: JSON string with ISO-8601 dateTime, unix timestamp (seconds), timezone id, and UTC offset (minutes)
+    class GetDateTime: BridgeFunction {
+        func execute(parameters: [String: Any]) throws -> [String: Any] {
+            print("Device.GetDateTime called")
+
+            let now = Date()
+            let timeZone = TimeZone.current
+
+            let formatter = ISO8601DateFormatter()
+            formatter.timeZone = timeZone
+            formatter.formatOptions = [.withInternetDateTime]
+
+            let dateTimeInfo: [String: Any] = [
+                "dateTime": formatter.string(from: now),
+                "timestamp": Int64(now.timeIntervalSince1970),
+                "timezone": timeZone.identifier,
+                "timezoneOffset": timeZone.secondsFromGMT(for: now) / 60
+            ]
+
+            do {
+                let jsonData = try JSONSerialization.data(withJSONObject: dateTimeInfo, options: [])
+                if let jsonString = String(data: jsonData, encoding: .utf8) {
+                    return ["info": jsonString]
+                } else {
+                    return ["info": "{\"error\": \"Failed to convert JSON data to string\"}"]
+                }
+            } catch {
+                print("Error serializing date time info: \(error)")
+                return ["info": "{\"error\": \"\(error.localizedDescription)\"}"]
+            }
+        }
+    }
 }

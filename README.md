@@ -37,6 +37,10 @@ $result = Device::getInfo();
 // Get battery info
 $result = Device::getBatteryInfo();
 // Returns: ['info' => '{"batteryLevel":0.85,"isCharging":false}']
+
+// Get device date/time
+$result = Device::getDateTime();
+// Returns: ['info' => '{"dateTime":"2026-05-06T14:32:11-05:00","timestamp":1746559931,"timezone":"America/New_York","timezoneOffset":-300}']
 ```
 
 ### JavaScript (Vue/React/Inertia)
@@ -64,6 +68,11 @@ console.log('Platform:', info.platform);
 const batteryResult = await Device.getBatteryInfo();
 const battery = JSON.parse(batteryResult.info);
 console.log('Battery level:', battery.batteryLevel * 100 + '%');
+
+// Get device date/time
+const dateTimeResult = await Device.getDateTime();
+const dateTime = JSON.parse(dateTimeResult.info);
+console.log('Device time:', dateTime.dateTime, '(', dateTime.timezone, ')');
 ```
 
 ## Methods
@@ -116,6 +125,20 @@ Get battery level and charging status.
 Battery info includes:
 - `batteryLevel` - Battery level from 0.0 to 1.0
 - `isCharging` - Whether device is charging
+
+### `getDateTime(): array`
+
+Get the current date, time, and timezone reported by the device's operating system.
+
+**Returns:** `{ info: string }` (JSON string)
+
+Date/time info includes:
+- `dateTime` - Current date/time as an ISO-8601 string with timezone offset (e.g. `"2026-05-06T14:32:11-05:00"`)
+- `timestamp` - Unix timestamp in seconds
+- `timezone` - IANA timezone identifier (e.g. `"America/New_York"`)
+- `timezoneOffset` - Offset from UTC in minutes (e.g. `-300` for EST)
+
+Useful when you need the device's system time/timezone rather than the WebView's `Date()`, which can be affected by JavaScript-level overrides.
 
 ## Permissions
 
